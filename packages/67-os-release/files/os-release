@@ -1,0 +1,11 @@
+NAME="67-OS"
+PRETTY_NAME="67-OS (Arch Linux + APT)"
+ID=67-os
+ID_LIKE=arch
+BUILD_ID=rolling
+ANSI_COLOR="38;2;23;147;209"
+HOME_URL="https://github.com/timi2506/67-os"
+DOCUMENTATION_URL="https://github.com/timi2506/67-os#readme"
+SUPPORT_URL="https://github.com/timi2506/67-os/issues"
+BUG_REPORT_URL="https://github.com/timi2506/67-os/issues"
+LOGO=archlinux-logo

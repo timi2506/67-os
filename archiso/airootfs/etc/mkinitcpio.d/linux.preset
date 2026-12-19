@@ -1,0 +1,7 @@
+# mkinitcpio preset file for the 'linux' package on 67-OS Live ISO
+
+ALL_kver="/boot/vmlinuz-linux"
+PRESETS=('archiso')
+
+archiso_config="/etc/mkinitcpio.conf.d/archiso.conf"
+archiso_image="/boot/initramfs-linux.img"

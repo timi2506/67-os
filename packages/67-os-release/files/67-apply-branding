@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+SRC_DIR="/usr/share/67-os"
+
+if [[ -f "${SRC_DIR}/os-release" ]]; then
+    install -Dm644 "${SRC_DIR}/os-release" /usr/lib/os-release
+    ln -sf ../usr/lib/os-release /etc/os-release
+fi
+
+if [[ -f "${SRC_DIR}/lsb-release" ]]; then
+    install -Dm644 "${SRC_DIR}/lsb-release" /etc/lsb-release
+fi
+
+if [[ -f "${SRC_DIR}/issue" ]]; then
+    install -Dm644 "${SRC_DIR}/issue" /etc/issue
+fi

@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Optional mirror selector helper from kernel cmdline (mirror=<url>)
+set -euo pipefail
+
+for param in $(</proc/cmdline); do
+    case "${param}" in
+        mirror=*)
+            mirror="${param#*=}"
+            printf 'Server = %s/$repo/os/$arch\n' "${mirror}" > /etc/pacman.d/mirrorlist
+            ;;
+    esac
+done

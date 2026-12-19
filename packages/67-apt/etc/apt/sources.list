@@ -1,0 +1,11 @@
+# 67-OS APT Sources List
+# Backed by Arch Linux rolling repositories via ALPM.
+# Run `sudo apt edit-sources` to edit and automatically sync to /etc/pacman.d/67-apt-repos.conf.
+#
+# Format:
+#   arch [SigLevel=...] <repo-name> <mirrorlist-path-or-server-url>
+
+arch core /etc/pacman.d/mirrorlist
+arch extra /etc/pacman.d/mirrorlist
+# Uncomment below (or run `sudo add-apt-repository multilib`) for 32-bit compatibility libraries:
+# arch multilib /etc/pacman.d/mirrorlist

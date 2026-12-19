@@ -1,0 +1,23 @@
+FROM archlinux:base-devel AS pkgbuilder
+
+RUN useradd -m -G wheel builder && \
+    echo '%wheel ALL=(ALL:ALL) NOPASSWD: ALL' > /etc/sudoers.d/wheel && \
+    pacman -Syu --noconfirm && \
+    pacman -S --noconfirm --needed python zstd
+
+COPY packages/ /src/packages/
+RUN chown -R builder:builder /src/packages && \
+    mkdir -p /out && chown builder:builder /out && \
+    su - builder -c 'cd /src/packages/67-apt && makepkg -sf --noconfirm && cp *.pkg.tar.* /out/' && \
+    su - builder -c 'cd /src/packages/67-os-release && makepkg -sf --noconfirm && cp *.pkg.tar.* /out/'
+
+FROM archlinux:base
+
+COPY --from=pkgbuilder /out/*.pkg.tar.* /tmp/67-pkgs/
+RUN pacman -Syu --noconfirm && \
+    pacman -S --noconfirm --needed python zstd nano bash-completion && \
+    pacman -U --noconfirm /tmp/67-pkgs/*.pkg.tar.* && \
+    rm -rf /tmp/67-pkgs && \
+    pacman -Scc --noconfirm
+
+CMD ["/bin/bash"]

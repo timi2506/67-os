@@ -1,0 +1,15 @@
+[Unit]
+Description=Initializes Pacman keyring for 67-OS Live ISO
+Before=sshd.service
+ConditionFirstBoot=no
+ConditionNeedsUpdate=no
+ConditionPathExists=!/etc/pacman.d/gnupg/trustdb.gpg
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/bin/pacman-key --init
+ExecStart=/usr/bin/pacman-key --populate archlinux
+
+[Install]
+WantedBy=multi-user.target

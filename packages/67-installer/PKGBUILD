@@ -1,0 +1,15 @@
+# Maintainer: 67-OS Contributors <https://github.com/timi2506/67-os>
+pkgname=67-installer
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Archinstall-based interactive installer for 67-OS (Arch Linux + APT)"
+arch=('any')
+url="https://github.com/timi2506/67-os"
+license=('GPL-3.0-or-later')
+depends=('bash' 'archinstall' 'arch-install-scripts' '67-apt' '67-os-release')
+
+package() {
+    install -Dm755 "${startdir}/files/67-install" "${pkgdir}/usr/bin/67-install"
+    install -Dm644 "${startdir}/files/archinstall-defaults.json" \
+        "${pkgdir}/usr/share/67-os/archinstall-defaults.json"
+}

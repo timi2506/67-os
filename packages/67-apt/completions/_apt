@@ -1,0 +1,52 @@
+#compdef apt apt-get
+
+_apt67() {
+    local -a commands
+    commands=(
+        'update:Update list of available packages'
+        'upgrade:Upgrade all installed packages'
+        'full-upgrade:Force refresh and full system upgrade'
+        'dist-upgrade:Alias for full-upgrade'
+        'install:Install Arch packages, Debian names, or .deb files'
+        'reinstall:Reinstall packages'
+        'remove:Remove packages and unused dependencies'
+        'purge:Remove packages and configuration backups'
+        'autoremove:Remove orphan dependencies'
+        'search:Search package repositories'
+        'show:Show package details'
+        'list:List packages (--installed, --upgradable)'
+        'policy:Show installed and candidate package versions'
+        'depends:Show package dependencies'
+        'rdepends:Show reverse dependencies'
+        'hold:Hold packages from being upgraded'
+        'unhold:Release held packages'
+        'clean:Clear all downloaded package caches'
+        'autoclean:Remove old downloaded package caches'
+        'download:Download packages without installing'
+        'edit-sources:Edit /etc/apt/sources.list'
+        'history:Show package transaction history'
+        'doctor:Check 67-apt and ALPM backend health'
+        'help:Display usage information'
+        'version:Display version information'
+    )
+
+    if (( CURRENT == 2 )); then
+        _describe 'command' commands
+        return
+    fi
+
+    case "${words[2]}" in
+        install|reinstall|show|policy|depends|rdepends|download)
+            local -a avail
+            avail=(${(f)"$(pacman -Slq 2>/dev/null)"})
+            _describe 'package' avail
+            ;;
+        remove|purge|hold|unhold)
+            local -a inst
+            inst=(${(f)"$(pacman -Qq 2>/dev/null)"})
+            _describe 'installed package' inst
+            ;;
+    esac
+}
+
+_apt67 "$@"

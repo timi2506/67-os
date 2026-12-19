@@ -1,0 +1,20 @@
+# Maintainer: 67-OS Contributors <https://github.com/timi2506/67-os>
+pkgname=67-os-release
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Branding, OS identity files, and ALPM branding hook for 67-OS"
+arch=('any')
+url="https://github.com/timi2506/67-os"
+license=('GPL-3.0-or-later')
+depends=('bash')
+install=67-os-release.install
+
+package() {
+    install -Dm644 "${startdir}/files/os-release" "${pkgdir}/usr/share/67-os/os-release"
+    install -Dm644 "${startdir}/files/lsb-release" "${pkgdir}/usr/share/67-os/lsb-release"
+    install -Dm644 "${startdir}/files/issue" "${pkgdir}/usr/share/67-os/issue"
+    install -Dm644 "${startdir}/files/ascii-logo.txt" "${pkgdir}/usr/share/67-os/ascii-logo.txt"
+    install -Dm755 "${startdir}/files/67-apply-branding" "${pkgdir}/usr/bin/67-apply-branding"
+    install -Dm644 "${startdir}/files/99-67os-release.hook" \
+        "${pkgdir}/usr/share/libalpm/hooks/99-67os-release.hook"
+}

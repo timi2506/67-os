@@ -1,0 +1,75 @@
+# Maintainer: 67-OS Contributors <https://github.com/timi2506/67-os>
+pkgname=67-apt
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Native APT package manager frontend for 67-OS (Arch Linux / ALPM backend)"
+arch=('any')
+url="https://github.com/timi2506/67-os"
+license=('GPL-3.0-or-later')
+depends=('python' 'pacman' 'zstd')
+optdepends=(
+    'nano: default editor for apt edit-sources'
+)
+provides=('apt' 'apt-get' 'apt-cache' 'apt-mark' 'dpkg')
+conflicts=('apt' 'dpkg')
+backup=(
+    'etc/apt/67-apt.conf'
+    'etc/apt/sources.list'
+    'etc/apt/aliases.toml'
+)
+install=67-apt.install
+
+package() {
+    local pyver
+    pyver=$(python -c 'import sys; print(f"{sys.version_info.major}.{sys.version_info.minor}")')
+    local sitedir="${pkgdir}/usr/lib/python${pyver}/site-packages"
+
+    install -dm755 "${sitedir}/apt67"
+    install -m644 "${startdir}/src/apt67/"*.py "${sitedir}/apt67/"
+
+    # Byte-compile Python modules for fast startup
+    python -m compileall -q "${sitedir}/apt67"
+
+    # Install CLI entrypoints
+    install -dm755 "${pkgdir}/usr/bin"
+    _install_entry() {
+        local bin_name="$1"
+        local func_name="$2"
+        cat > "${pkgdir}/usr/bin/${bin_name}" <<EOF
+#!/usr/bin/python3
+import sys
+from apt67.cli import ${func_name}
+raise SystemExit(${func_name}())
+EOF
+        chmod 755 "${pkgdir}/usr/bin/${bin_name}"
+    }
+
+    _install_entry "apt" "main_apt"
+    _install_entry "apt-get" "main_apt_get"
+    _install_entry "apt-cache" "main_apt_cache"
+    _install_entry "apt-mark" "main_apt_mark"
+    _install_entry "dpkg" "main_dpkg"
+    _install_entry "add-apt-repository" "main_add_apt_repository"
+
+    # Install /etc/apt configuration
+    install -Dm644 "${startdir}/etc/apt/67-apt.conf" "${pkgdir}/etc/apt/67-apt.conf"
+    install -Dm644 "${startdir}/etc/apt/sources.list" "${pkgdir}/etc/apt/sources.list"
+    install -Dm644 "${startdir}/etc/apt/aliases.toml" "${pkgdir}/etc/apt/aliases.toml"
+    install -dm755 "${pkgdir}/etc/apt/sources.list.d"
+
+    # Initialize pacman drop-in files managed by 67-apt
+    install -dm755 "${pkgdir}/etc/pacman.d"
+    cat > "${pkgdir}/etc/pacman.d/67-apt-holds.conf" <<'EOF'
+# Managed by 67-apt (apt-mark hold / unhold)
+EOF
+    cat > "${pkgdir}/etc/pacman.d/67-apt-repos.conf" <<'EOF'
+# Managed by 67-apt (apt edit-sources / add-apt-repository)
+EOF
+
+    # Shell completions
+    install -Dm644 "${startdir}/completions/apt.bash" \
+        "${pkgdir}/usr/share/bash-completion/completions/apt"
+    ln -s apt "${pkgdir}/usr/share/bash-completion/completions/apt-get"
+    install -Dm644 "${startdir}/completions/_apt" \
+        "${pkgdir}/usr/share/zsh/site-functions/_apt"
+}

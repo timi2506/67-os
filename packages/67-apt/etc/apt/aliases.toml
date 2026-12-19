@@ -1,0 +1,7 @@
+# Custom Debian/Ubuntu -> Arch package name aliases for 67-apt
+# Values may be a single Arch package string, a list of Arch packages, or "" for a virtual no-op.
+
+[aliases]
+# Example:
+# my-deb-meta = ["git", "curl", "vim"]
+# apt-transport-https = ""

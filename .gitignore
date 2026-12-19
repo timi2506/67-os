@@ -1,0 +1,13 @@
+build/
+out/
+*.iso
+*.iso.sha256
+*.pkg.tar.zst
+*.pkg.tar.gz
+*.pkg.tar.xz
+packages/*/pkg/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+.venv/

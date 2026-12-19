@@ -1,0 +1,23 @@
+
+   ____ _____       ___  ____
+  / ___|___  |     / _ \/ ___|
+ | |___   / /_____| | | \___ \
+ |  _  | / /______| |_| |___) |
+ | |_| |/ /        \___/|____/
+  \____/_/   Arch Linux + APT
+
+Welcome to the 67-OS Live Environment!
+
+Quick Start:
+  1. Connect to Wi-Fi (if not on Ethernet):
+       iwctl station wlan0 connect "<SSID>"
+  2. Launch the interactive installer (pick your Desktop Environment, disk, kernel):
+       67-install
+  3. Manage packages anytime with APT:
+       apt update
+       apt install <package-or-file.deb>
+       apt search <query>
+       apt doctor
+
+Documentation: https://github.com/timi2506/67-os
+

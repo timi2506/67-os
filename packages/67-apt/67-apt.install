@@ -1,0 +1,14 @@
+post_install() {
+    # Wire 67-apt holds drop-in into /etc/pacman.conf [options] section if not already present
+    if [[ -f /etc/pacman.conf ]] && ! grep -q '67-apt-holds.conf' /etc/pacman.conf; then
+        sed -i '/^\[options\]/a Include = /etc/pacman.d/67-apt-holds.conf' /etc/pacman.conf
+    fi
+    if [[ -f /etc/pacman.conf ]] && ! grep -q '67-apt-repos.conf' /etc/pacman.conf; then
+        printf '\n# Extra repositories managed by 67-apt\nInclude = /etc/pacman.d/67-apt-repos.conf\n' >> /etc/pacman.conf
+    fi
+    echo "==> 67-apt installed! Run 'sudo apt update' or 'apt doctor' to get started."
+}
+
+post_upgrade() {
+    post_install
+}

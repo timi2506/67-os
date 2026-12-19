@@ -1,0 +1,155 @@
+#!/usr/bin/env bash
+# 67-install: Archinstall-powered interactive installer for 67-OS (Arch Linux + APT)
+set -euo pipefail
+
+DEFAULTS_JSON="/usr/share/67-os/archinstall-defaults.json"
+LOCAL_REPO="/opt/67-os/repo"
+
+print_banner() {
+    if [[ -f /usr/share/67-os/ascii-logo.txt ]]; then
+        cat /usr/share/67-os/ascii-logo.txt
+    else
+        echo "=== 67-OS Installer (Arch Linux + APT) ==="
+    fi
+    echo ""
+    echo "Welcome to the 67-OS interactive installer (powered by archinstall)."
+    echo "Pick your desktop environment, kernel, disk layout, and users in the menu."
+    echo "67-apt (apt/apt-get/dpkg) and 67-OS branding will be installed automatically."
+    echo ""
+}
+
+usage() {
+    cat <<'EOF'
+Usage: 67-install [options] [-- archinstall-args...]
+
+Options:
+  --inject-target <dir>   Install 67-apt & 67-os-release into an already-mounted root (e.g. /mnt)
+  --no-defaults           Run archinstall without pre-loading 67-OS defaults JSON
+  -h, --help              Show this help message
+
+Any other arguments are passed directly to archinstall (for example: --dry-run, --debug).
+EOF
+}
+
+inject_target() {
+    local target="$1"
+    if [[ ! -d "${target}/etc" ]]; then
+        echo "E: Target root '${target}' does not look like a mounted Linux system." >&2
+        exit 1
+    fi
+    if [[ ! -d "${LOCAL_REPO}" ]]; then
+        echo "E: Local 67-OS package repository not found at ${LOCAL_REPO}." >&2
+        exit 1
+    fi
+
+    echo "==> Installing 67-apt and 67-os-release into ${target}..."
+    shopt -s nullglob
+    local pkgs=("${LOCAL_REPO}"/67-apt-*.pkg.tar.* "${LOCAL_REPO}"/67-os-release-*.pkg.tar.*)
+    shopt -u nullglob
+    if [[ ${#pkgs[@]} -eq 0 ]]; then
+        echo "E: No 67-OS packages found in ${LOCAL_REPO}." >&2
+        exit 1
+    fi
+
+    pacman --root "${target}" --noconfirm -U "${pkgs[@]}"
+
+    if [[ -x "${target}/usr/bin/67-apply-branding" ]]; then
+        arch-chroot "${target}" /usr/bin/67-apply-branding || true
+    fi
+
+    # Strip ISO-only [67-os-local] repo from target pacman.conf so apt update works post-reboot
+    if [[ -f "${target}/etc/pacman.conf" ]]; then
+        awk '/^\[67-os-local\]/{skip=1;next} /^\[/{skip=0} !skip' \
+            "${target}/etc/pacman.conf" > "${target}/etc/pacman.conf.tmp"
+        mv "${target}/etc/pacman.conf.tmp" "${target}/etc/pacman.conf"
+    fi
+    echo "==> Done! 67-OS packages and branding are installed in ${target}."
+}
+
+ensure_live_repo_in_pacman() {
+    if [[ -d "${LOCAL_REPO}" ]] && [[ -f /etc/pacman.conf ]] && ! grep -q '^\[67-os-local\]' /etc/pacman.conf; then
+        cat >> /etc/pacman.conf <<EOF
+
+[67-os-local]
+SigLevel = Optional TrustAll
+Server = file://${LOCAL_REPO}
+EOF
+    fi
+}
+
+check_network() {
+    if ! ping -c 1 -W 2 archlinux.org >/dev/null 2>&1; then
+        echo "W: No internet connection detected."
+        echo "   Connect via Ethernet or run 'iwctl' for Wi-Fi before installing."
+        echo ""
+    fi
+}
+
+main() {
+    local use_defaults=true
+    local extra_args=()
+
+    while [[ $# -gt 0 ]]; do
+        case "$1" in
+            --inject-target)
+                shift
+                if [[ $# -eq 0 ]]; then
+                    echo "E: --inject-target requires a mountpoint path (e.g. /mnt)." >&2
+                    exit 1
+                fi
+                inject_target "$1"
+                exit 0
+                ;;
+            --no-defaults)
+                use_defaults=false
+                shift
+                ;;
+            -h|--help)
+                usage
+                exit 0
+                ;;
+            --)
+                shift
+                extra_args+=("$@")
+                break
+                ;;
+            *)
+                extra_args+=("$1")
+                shift
+                ;;
+        esac
+    done
+
+    if [[ ${EUID} -ne 0 ]]; then
+        echo "E: 67-install must be run as root (try: sudo 67-install)." >&2
+        exit 1
+    fi
+
+    if ! command -v archinstall >/dev/null 2>&1; then
+        echo "E: archinstall is not installed." >&2
+        exit 1
+    fi
+
+    print_banner
+    check_network
+    ensure_live_repo_in_pacman
+
+    local cmd=(archinstall)
+    if [[ "${use_defaults}" == true ]] && [[ -f "${DEFAULTS_JSON}" ]]; then
+        cmd+=(--config "${DEFAULTS_JSON}")
+    fi
+    cmd+=("${extra_args[@]}")
+
+    echo "==> Launching: ${cmd[*]}"
+    echo ""
+    "${cmd[@]}"
+
+    # Post-install safety check: if /mnt is still mounted and 67-apt was removed/skipped, offer to inject
+    if mountpoint -q /mnt 2>/dev/null && [[ ! -x /mnt/usr/bin/apt ]] && [[ -d "${LOCAL_REPO}" ]]; then
+        echo ""
+        echo "==> Ensuring 67-apt & 67-os-release are present in /mnt..."
+        inject_target /mnt
+    fi
+}
+
+main "$@"

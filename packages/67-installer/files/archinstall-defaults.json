@@ -1,0 +1,25 @@
+{
+    "hostname": "67-os",
+    "mirror_config": {
+        "custom_repositories": [
+            {
+                "name": "67-os-local",
+                "url": "file:///opt/67-os/repo",
+                "sign_check": "Optional",
+                "sign_option": "TrustAll"
+            }
+        ]
+    },
+    "packages": [
+        "67-apt",
+        "67-os-release",
+        "nano",
+        "curl",
+        "git",
+        "bash-completion"
+    ],
+    "custom_commands": [
+        "if [ -x /usr/bin/67-apply-branding ]; then /usr/bin/67-apply-branding; fi",
+        "if [ ! -d /opt/67-os/repo ] && [ -f /etc/pacman.conf ]; then awk '/^\\[67-os-local\\]/{skip=1;next} /^\\[/{skip=0} !skip' /etc/pacman.conf > /etc/pacman.conf.tmp && mv /etc/pacman.conf.tmp /etc/pacman.conf; fi"
+    ]
+}

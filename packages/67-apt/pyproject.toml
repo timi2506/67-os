@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "67-apt"
+version = "0.1.0"
+description = "Native APT package manager frontend for 67-OS (Arch Linux / ALPM backend)"
+readme = "../../README.md"
+license = { text = "GPL-3.0-or-later" }
+requires-python = ">=3.11"
+authors = [
+    { name = "67-OS Contributors" }
+]
+dependencies = []
+
+[project.scripts]
+apt = "apt67.cli:main_apt"
+apt-get = "apt67.cli:main_apt_get"
+apt-cache = "apt67.cli:main_apt_cache"
+apt-mark = "apt67.cli:main_apt_mark"
+dpkg = "apt67.cli:main_dpkg"
+add-apt-repository = "apt67.cli:main_add_apt_repository"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

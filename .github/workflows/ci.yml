@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install pytest
+        run: pip install pytest
+
+      - name: Run smoke checks & unit tests
+        run: bash scripts/smoke-test.sh
+
+      - name: Lint shell scripts with shellcheck
+        run: |
+          shellcheck \
+            scripts/*.sh \
+            packages/67-os-release/files/67-apply-branding \
+            packages/67-installer/files/67-install \
+            archiso/airootfs/root/.automated_script.sh \
+            archiso/airootfs/usr/local/bin/choose-mirror

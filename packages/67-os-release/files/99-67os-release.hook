@@ -1,0 +1,12 @@
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Package
+Target = filesystem
+Target = lsb-release
+Target = 67-os-release
+
+[Action]
+Description = Preserving 67-OS identity files (/etc/os-release, /etc/lsb-release)...
+When = PostTransaction
+Exec = /usr/bin/67-apply-branding
